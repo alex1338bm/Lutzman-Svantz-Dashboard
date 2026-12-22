@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lutzman Svantz Dashboard – Setup Wizard v3</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --warn: #f59e0b;
+    --info: #3b82f6;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.5; }
+  .container { max-width: 1020px; margin: 0 auto; }
+  header { text-align: center; padding: 25px 15px; border-bottom: 1px solid var(--border); margin-bottom: 25px; }
+  header h1 { margin: 0 0 8px; font-size: 1.9rem; color: var(--accent); }
+  header p { margin: 0; color: var(--muted); }
+  .steps { display: flex; gap: 8px; margin-bottom: 25px; flex-wrap: wrap; }
+  .step-btn { flex: 1; min-width: 140px; padding: 12px; background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+  .step-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+  .panel { display: none; background: var(--card); padding: 25px; border-radius: 12px; border: 1px solid var(--border); }
+  .panel.active { display: block; }
+  h2 { margin-top: 0; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  h3 { color: #e2e8f0; margin-top: 22px; margin-bottom: 10px; font-size: 1.1rem; }
+  .box { background: #0f172a; border-left: 4px solid var(--accent); padding: 14px 18px; border-radius: 6px; margin-bottom: 16px; }
+  .box.warn { border-left-color: var(--warn); }
+  .box.info { border-left-color: var(--info); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .tent-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+  .tent-card h3 { margin-top: 0; color: var(--accent); }
+  label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  input[type="text"], input[type="password"], input[type="number"], select {
+    width: 100%; padding: 10px; background: #1e293b; border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-size: 0.92rem;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+  .check-item { background: #1e293b; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border); display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.9rem; }
+  .check-item input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .btn { background: var(--accent); color: #052e16; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 1rem; transition: 0.2s; }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.secondary { background: #334155; color: var(--text); }
+  .btn.secondary:hover { background: #475569; }
+  .nav-bar { display: flex; justify-content: space-between; margin-top: 25px; padding-top: 15px; border-top: 1px solid var(--border); }
+  .output-block { margin-bottom: 20px; }
+  .output-header { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 15px; border-radius: 8px 8px 0 0; border: 1px solid var(--border); border-bottom: none; }
+  textarea { width: 100%; height: 240px; background: #090d16; color: #a7f3d0; border: 1px solid var(--border); border-radius: 0 0 8px 8px; padding: 12px; font-family: monospace; font-size: 0.85rem; resize: vertical; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🌱 Lutzman Svantz Dashboard – Setup-Assistent</h1>
+    <p>Modulares 1- bis 3-Zelt-System, VPD-Klimasteuerung & Low-Cost Crop Steering für Home Assistant</p>
+  </header>
+
+  <div class="steps">
+    <button class="step-btn active" onclick="showStep(1)">1. Willkommen & Hardware-Tipps</button>
+    <button class="step-btn" onclick="showStep(2)">2. Zelte & Baukasten</button>
+    <button class="step-btn" onclick="showStep(3)">3. Sensoren verknüpfen</button>
+    <button class="step-btn" onclick="showStep(4)">4. Dateien generieren</button>
+  </div>
+
+  <!-- SCHRITT 1 -->
+  <div id="step-1" class="panel active">
+    <h2>Willkommen beim Lutzman Svantz Dashboard!</h2>
+    <p>Dieses System steuert bis zu <strong>3 Zelte / Mini-Gewächshäuser</strong> sowie optional einen <strong>Muttiraum</strong> – komplett unabhängig voneinander, zuverlässig und ohne teure Cloud-Abos.</p>
+
+    <div class="box">
+      <strong>🛡️ Bewusste Sicherheit: Kein Auto-pH / Auto-EC & keine Dosierpumpen</strong><br>
+      Dieses System verzichtet aus Sicherheitsgründen bewusst auf dauerhafte pH/EC-Sonden und Dosierpumpen. Günstige Sonden driften oft ab und gefährden deine Ernte – deshalb bleibt das Anmischen und Messen sicher in deiner Hand. Alles andere (Klima, VPD, Licht, Heizung und Pumpen-Zyklen) übernimmt die Automatik zuverlässig.
+    </div>
+
+    <div class="box info">
+      <strong>💡 Hardware-Geheimtipp: Profi-Crop-Steering für unter 15 €!</strong><br>
+      Du brauchst keine 400-€-Komplettsysteme für präzises Klima und automatische Bewässerung:<br>
+      • <strong>Klima-Sensoren (HTU31):</strong> Kosten ca. <strong>5 € pro Stück</strong>, sind extrem genau und driften nicht wie billige DHT22-Sensoren.<br>
+      • <strong>Topfwaage (HX711 + 20 kg Wägezelle):</strong> Kostet zusammen nur ca. <strong>7,50 €</strong> – damit misst du das exakte Topfgewicht, berechnest den Wassergehalt (VWC %) und fährst echtes Crop Steering!<br>
+      • <strong>1 ESP32 pro Zelt:</strong> Wenn du viele Sensoren und Relais nutzt (z. B. HTU31 oben/unten, Waage, Tank-Sensor, Pumpe, Heizkabel), empfiehlt sich <strong>ein eigener ESP32 pro Zelt</strong>. Das hält die Kabelwege kurz, verhindert I2C-Bus-Probleme und macht jedes Zelt ausfallsicher.
+    </div>
+
+    <h3>⚙️ So arbeitet deine Klimasteuerung (Wärmevorrang & VPD)</h3>
+    <ul>
+      <li><strong>Zwingende Pflicht-Hardware pro Zelt:</strong> Mindestens <strong>1 Klima-Sensor im Zelt</strong> (Temp & RLF), <strong>1 schaltbare Steckdose für die Lampe</strong> und <strong>1 Abluft-Steuerung</strong> (An/Aus-Steckdose oder 0–10V/PWM-Lüfter).</li>
+      <li><strong>Für jedes Substrat & jede Genetik:</strong> Erde, Kokos, Steinwolle, DWC/RDWC sowie Autoflower und Photoperiodisch.</li>
+      <li><strong>Raum-Abgleich (Lungroom):</strong> Ein gemeinsamer Raumsensor prüft vor dem Entfeuchten, ob die Raumluft überhaupt trockener ist als die Zeltluft.</li>
+    </ul>
+
+    <div class="box warn">
+      <strong>🌡️ Wichtigste Grundeinstellung: Wärmevorrang & Wunschtemperatur (Winter/Sommer)</strong><br>
+      Solange ein Zelt kälter ist als deine eingestellte <strong>Wunsch-Tagtemperatur</strong>, greift der <strong>Wärmevorrang</strong> (die Entfeuchtung wird gesperrt, damit die wertvolle LED-Wärme im Zelt bleibt). Stelle den Temperatur-Slider im Winter daher immer nur so hoch ein, wie deine Lampe das Zelt physisch auch aufheizen kann (z. B. <strong>23,5–24 °C</strong> statt 26 °C) – sonst erreicht das Zelt das Ziel nie und entfeuchtet nicht! Im Sommer regelt die Abluft Überschusswärme aktiv weg.
+    </div>
+
+    <div class="nav-bar">
+      <span></span>
+      <button class="btn" onclick="showStep(2)">Weiter zum Zelt-Baukasten →</button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 2 -->
+  <div id="step-2" class="panel">
+    <h2>2. Deine Zelte, Gewächshäuser & Hardware</h2>
+    <p>Wähle aus, wie viele Bereiche du steuern willst. Jedes Zelt lässt sich individuell konfigurieren (z. B. Zelt 1 als Hauptzelt mit EC-Abluft, Zelt 2 als Mini-Gewächshaus mit Heizmatte).</p>
+
+    <div class="grid" style="margin-bottom: 20px;">
+      <div>
+        <label>Anzahl Hauptzelte / Gewächshäuser</label>
+        <select id="cfg_tents" onchange="renderTentConfigs()">
+          <option value="1">1 Zelt / Gewächshaus</option>
+          <option value="2">2 Zelte / Gewächshäuser (Zelt 1 & Zelt 2)</option>
+          <option value="3">3 Zelte / Gewächshäuser (Zelt 1, 2 & 3)</option>
+        </select>
+      </div>
+      <div>
+        <label>Gemeinsamer Raum-Sensor (Lungroom)?</label>
+        <select id="cfg_lungroom" onchange="renderSensorFields()">
+          <option value="yes">Ja (empfohlen für Feuchte-Abgleich)</option>
+          <option value="no">Nein (nur Zeltsensoren)</option>
+        </select>
+      </div>
+      <div>
+        <label>Zusätzlicher Muttiraum / Stecklings-Box?</label>
+        <select id="cfg_mutti" onchange="renderSensorFields()">
+          <option value="no">Nein</option>
+          <option value="yes">Ja (eigene Licht- & Heizmatten-Steuerung)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="tents_config_container"></div>
+
+    <div class="nav-bar">
+      <button class="btn secondary" onclick="showStep(1)">← Zurück</button>
+      <button class="btn" onclick="showStep(3)">Weiter zu den Sensoren →</button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 3 -->
+  <div id="step-3" class="panel">
+    <h2>3. Sensoren & Steckdosen verknüpfen</h2>
+    <p>Du kannst deine Entitäten entweder <strong>automatisch aus Home Assistant scannen</strong> oder direkt in die Felder eintragen.</p>
+
+    <div class="box info">
+      <strong>🔍 Automatische Sensor-Erkennung (Direkt im Home Assistant WWW-Ordner!)</strong><br>
+      Wenn diese Datei in <code>/config/www/</code> liegt, kannst du unten einfach dein <em>Langlebiges Zugriffstoken</em> (Profil → Sicherheit) eingeben. Die URL wird automatisch erkannt!
+      <div class="grid" style="margin-top: 10px;">
+        <div>
+          <label>Home Assistant URL (automatisch oder manuell)</label>
+          <input type="text" id="ha_url" placeholder="http://homeassistant.local:8123">
+        </div>
+        <div>
+          <label>Langlebiges Zugriffstoken</label>
+          <input type="password" id="ha_token" placeholder="eyJhbGciOiJIUzI1NiIs...">
+        </div>
+      </div>
+      <button class="btn secondary" style="margin-top: 10px;" onclick="scanHA()">🔄 Home Assistant Sensoren scannen</button>
+      <span id="scan_status" style="margin-left: 10px; font-size: 0.9rem;"></span>
+    </div>
+
+    <datalist id="list_temp"></datalist>
+    <datalist id="list_hum"></datalist>
+    <datalist id="list_switch"></datalist>
+    <datalist id="list_all_act"></datalist>
+    <datalist id="list_all_sens"></datalist>
+
+    <div id="sensors_container"></div>
+
+    <div class="nav-bar">
+      <button class="btn secondary" onclick="showStep(2)">← Zurück</button>
+      <button class="btn" onclick="generateAll()">✨ Code & Dashboard jetzt generieren →</button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 4 -->
+  <div id="step-4" class="panel">
+    <h2>4. Dein individuelles Lutzman Svantz Paket</h2>
+    <p>Kopiere die generierten YAML-Dateien in deinen Ordner <code>/config/packages/</code> und füge das Dashboard im UI-Editor ein.</p>
+
+    <div class="box">
+      <strong>📌 Einbau-Anleitung (2 Minuten):</strong><br>
+      1. Stelle sicher, dass in deiner <code>configuration.yaml</code> unter <code>homeassistant:</code> die Zeile <code>packages: !include_dir_named packages</code> steht.<br>
+      2. Lege die unten generierten YAML-Dateien im Ordner <code>/config/packages/</code> ab und starte Home Assistant neu.<br>
+      3. Erstelle ein neues Dashboard → „Konfiguration bearbeiten“ → „Raw-Konfigurationseditor“ → Code aus <strong>dashboard.yaml</strong> einfügen!
+    </div>
+
+    <div id="outputs_container"></div>
+
+    <div class="nav-bar">
+      <button class="btn secondary" onclick="showStep(3)">← Einstellungen anpassen</button>
+      <button class="btn" onclick="downloadAll()">💾 Alle Dateien einzeln herunterladen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let generatedFiles = {};
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.location.protocol.startsWith('http')) {
+    document.getElementById('ha_url').value = window.location.origin;
+  }
+  renderTentConfigs();
+});
+
+function showStep(n) {
+  document.querySelectorAll('.panel').forEach((p, idx) => p.classList.toggle('active', idx + 1 === n));
+  document.querySelectorAll('.step-btn').forEach((b, idx) => b.classList.toggle('active', idx + 1 === n));
+  if (n === 3) renderSensorFields();
+}
+
+function renderTentConfigs() {
+  const count = parseInt(document.getElementById('cfg_tents').value);
+  const container = document.getElementById('tents_config_container');
+  container.innerHTML = '';
+
+  for (let i = 1; i <= count; i++) {
+    const defaultName = i === 1 ? 'Hauptzelt' : (i === 2 ? 'Zelt 2' : 'Mini-Gewächshaus');
+    const card = document.createElement('div');
+    card.className = 'tent-card';
+    card.innerHTML = `
+      <h3>⛺ Konfiguration: Zelt ${i}</h3>
+      <div class="grid">
+        <div>
+          <label>Name für Zelt ${i}</label>
+          <input type="text" id="t${i}_name" value="${defaultName}">
+        </div>
+        <div>
+          <label>Genetik</label>
+          <select id="t${i}_genetics">
+            <option value="Photoperiodisch">Photoperiodisch (18/6 & 12/12)</option>
+            <option value="Autoflower">Autoflower (18/6 oder 20/4)</option>
+          </select>
+        </div>
+        <div>
+          <label>Medium</label>
+          <select id="t${i}_medium">
+            <option value="Kokos">Kokos / Coco-Perlite</option>
+            <option value="Erde">Erde / Living Soil</option>
+            <option value="Steinwolle">Steinwolle (Grodan)</option>
+            <option value="Hydro">Hydro (DWC / RDWC)</option>
+          </select>
+        </div>
+        <div>
+          <label>Hauptlampen</label>
+          <select id="t${i}_lights">
+            <option value="1">1 Lampe</option>
+            <option value="2">2 Lampen (parallel)</option>
+          </select>
+        </div>
+        <div>
+          <label>Abluft-Steuerung</label>
+          <select id="t${i}_exhaust">
+            <option value="pwm">Stufenlos (0–10V / PWM / EC-Lüfter)</option>
+            <option value="switch">Nur An/Aus (Steckdose -> Taktbetrieb)</option>
+          </select>
+        </div>
+        <div>
+          <label>Klima-Sensoren im Zelt (z. B. HTU31)</label>
+          <select id="t${i}_sensors">
+            <option value="1">1 Sensor (Zeltmitte)</option>
+            <option value="2">2 Sensoren (Oben & Unten -> Mittelwert)</option>
+          </select>
+        </div>
+        <div>
+          <label>Bewässerung</label>
+          <select id="t${i}_watering">
+            <option value="hand">Handgießen (keine Pumpe)</option>
+            <option value="timer">Wasserpumpe (Timer-Shots / DWC-Zyklen)</option>
+            <option value="scale">Wasserpumpe + HX711 Topfwaage (Crop Steering)</option>
+          </select>
+        </div>
+      </div>
+      <label style="margin-top:12px;">Zusatzgeräte in Zelt ${i}:</label>
+      <div class="check-grid">
+        <label class="check-item"><input type="checkbox" id="t${i}_intake"> Aktive Zuluft</label>
+        <label class="check-item"><input type="checkbox" id="t${i}_hum" ${i === 1 ? 'checked' : ''}> Luftbefeuchter</label>
+        <label class="check-item"><input type="checkbox" id="t${i}_dehum"> Luftentfeuchter</label>
+        <label class="check-item"><input type="checkbox" id="t${i}_ac"> Klimaanlage</label>
+        <label class="check-item"><input type="checkbox" id="t${i}_heater" checked> Heizkabel / Heizmatte</label>
+      </div>
+    `;
+    container.appendChild(card);
+  }
+}
+
+function renderSensorFields() {
+  const count = parseInt(document.getElementById('cfg_tents').value);
+  const hasLung = document.getElementById('cfg_lungroom').value === 'yes';
+  const hasMutti = document.getElementById('cfg_mutti').value === 'yes';
+  const container = document.getElementById('sensors_container');
+  container.innerHTML = '';
+
+  if (hasLung) {
+    container.innerHTML += `
+      <div class="tent-card">
+        <h3>🏠 Gemeinsamer Raum-Sensor (Lungroom)</h3>
+        <div class="grid">
+          <div>
+            <label>Raum-Temperatur Sensor</label>
+            <input type="text" id="ent_lung_temp" list="list_temp" value="sensor.raum_temperature">
+          </div>
+          <div>
+            <label>Raum-Luftfeuchte Sensor</label>
+            <input type="text" id="ent_lung_hum" list="list_hum" value="sensor.raum_humidity">
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  for (let i = 1; i <= count; i++) {
+    const tName = document.getElementById(`t${i}_name`).value || `Zelt ${i}`;
+    const twoSens = document.getElementById(`t${i}_sensors`).value === '2';
+    const twoLights = document.getElementById(`t${i}_lights`).value === '2';
+    const wat = document.getElementById(`t${i}_watering`).value;
+    const hasIntake = document.getElementById(`t${i}_intake`).checked;
+    const hasHum = document.getElementById(`t${i}_hum`).checked;
+    const hasDehum = document.getElementById(`t${i}_dehum`).checked;
+    const hasAC = document.getElementById(`t${i}_ac`).checked;
+    const hasHeater = document.getElementById(`t${i}_heater`).checked;
+    const exType = document.getElementById(`t${i}_exhaust`).value;
+
+    const pfx = i === 1 ? 'zelt' : `zelt${i}`;
+    let html = `<div class="tent-card"><h3>⛺ Sensoren & Aktoren: ${tName} (Zelt ${i})</h3><div class="grid">`;
+    html += `
+      <div><label>Temperatur-Sensor 1 (HTU31) *</label><input type="text" id="ent_t${i}_temp1" list="list_temp" value="sensor.${pfx}_temperature"></div>
+      <div><label>Luftfeuchte-Sensor 1 (HTU31) *</label><input type="text" id="ent_t${i}_hum1" list="list_hum" value="sensor.${pfx}_humidity"></div>
+    `;
+    if (twoSens) {
+      html += `
+        <div><label>Temperatur-Sensor 2 (Unten) *</label><input type="text" id="ent_t${i}_temp2" list="list_temp" value="sensor.${pfx}_unten_temperature"></div>
+        <div><label>Luftfeuchte-Sensor 2 (Unten) *</label><input type="text" id="ent_t${i}_hum2" list="list_hum" value="sensor.${pfx}_unten_humidity"></div>
+      `;
+    }
+    html += `<div><label>Hauptlampe 1 (Schalter) *</label><input type="text" id="ent_t${i}_light1" list="list_switch" value="switch.${pfx}_lampe"></div>`;
+    if (twoLights) {
+      html += `<div><label>Hauptlampe 2 (Schalter) *</label><input type="text" id="ent_t${i}_light2" list="list_switch" value="switch.${pfx}_lampe_2"></div>`;
+    }
+    html += `<div><label>Abluft (${exType === 'pwm' ? 'fan.xxx' : 'switch.xxx'}) *</label><input type="text" id="ent_t${i}_exhaust" list="list_all_act" value="${exType === 'pwm' ? 'fan.' + pfx + '_abluft' : 'switch.' + pfx + '_abluft'}"></div>`;
+    if (hasIntake) html += `<div><label>Zuluft-Lüfter (Schalter)</label><input type="text" id="ent_t${i}_intake" list="list_switch" value="switch.${pfx}_zuluft"></div>`;
+    if (hasHum) html += `<div><label>Luftbefeuchter (Schalter)</label><input type="text" id="ent_t${i}_hum_act" list="list_switch" value="switch.${pfx}_befeuchter"></div>`;
+    if (hasDehum) html += `<div><label>Luftentfeuchter (Schalter)</label><input type="text" id="ent_t${i}_dehum_act" list="list_switch" value="switch.${pfx}_entfeuchter"></div>`;
+    if (hasAC) html += `<div><label>Klimaanlage (switch/climate)</label><input type="text" id="ent_t${i}_ac" list="list_all_act" value="switch.${pfx}_klimaanlage"></div>`;
+    if (hasHeater) {
+      html += `<div><label>Heizkabel / Heizmatte (Schalter)</label><input type="text" id="ent_t${i}_heater" list="list_switch" value="switch.${pfx}_heizung"></div>`;
+      html += `<div><label>Substrat-Temp Sensor (optional, für 25°C Limit)</label><input type="text" id="ent_t${i}_soil" list="list_temp" value="sensor.${pfx}_substrat_temp"></div>`;
+    }
+    if (wat !== 'hand') {
+      html += `<div><label>Wasserpumpe (Schalter)</label><input type="text" id="ent_t${i}_pump" list="list_switch" value="switch.${pfx}_pumpe"></div>`;
+    }
+    if (wat === 'scale') {
+      html += `<div><label>HX711 Topfwaage (kg-Sensor)</label><input type="text" id="ent_t${i}_scale" list="list_all_sens" value="sensor.${pfx}_topfgewicht"></div>`;
+    }
+    html += `</div></div>`;
+    container.innerHTML += html;
+  }
+
+  if (hasMutti) {
+    container.innerHTML += `
+      <div class="tent-card">
+        <h3>🌿 Muttiraum / Stecklingsgewächshaus</h3>
+        <div class="grid">
+          <div><label>Temperatur-Sensor (HTU31)</label><input type="text" id="ent_mutti_temp" list="list_temp" value="sensor.muttizelt_temperature"></div>
+          <div><label>LED-Lampe (Schalter)</label><input type="text" id="ent_mutti_light" list="list_switch" value="switch.muttizelt_led"></div>
+          <div><label>Heizmatte (Schalter)</label><input type="text" id="ent_mutti_mat" list="list_switch" value="switch.muttizelt_heizmatte"></div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+async function scanHA() {
+  const url = document.getElementById('ha_url').value.replace(/\/$/, '');
+  const token = document.getElementById('ha_token').value.trim();
+  const status = document.getElementById('scan_status');
+  if (!url || !token) { status.textContent = '⚠️ Bitte URL und Token eingeben.'; return; }
+  status.textContent = '⏳ Scanne Entitäten...';
+  try {
+    const res = await fetch(url + '/api/states', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const states = await res.json();
+    const fill = (id, arr) => {
+      document.getElementById(id).innerHTML = arr.map(s => `<option value="${s.entity_id}">${s.attributes.friendly_name || s.entity_id}</option>`).join('');
+    };
+    fill('list_temp', states.filter(s => s.entity_id.startsWith('sensor.') && s.attributes.device_class === 'temperature'));
+    fill('list_hum', states.filter(s => s.entity_id.startsWith('sensor.') && s.attributes.device_class === 'humidity'));
+    fill('list_switch', states.filter(s => s.entity_id.startsWith('switch.') || s.entity_id.startsWith('light.')));
+    fill('list_all_act', states.filter(s => s.entity_id.startsWith('fan.') || s.entity_id.startsWith('switch.') || s.entity_id.startsWith('climate.')));
+    fill('list_all_sens', states.filter(s => s.entity_id.startsWith('sensor.')));
+    status.textContent = `✅ ${states.length} Entitäten geladen! Klicke in die Felder zur Auswahl.`;
+  } catch (e) {
+    status.textContent = '❌ Fehler beim Abruf (Token oder URL prüfen). IDs können einfach manuell eingetragen werden.';
+  }
+}
+
+function generateAll() {
+  generatedFiles = {};
+  const count = parseInt(document.getElementById('cfg_tents').value);
+  const hasLung = document.getElementById('cfg_lungroom').value === 'yes';
+  const hasMutti = document.getElementById('cfg_mutti').value === 'yes';
+  const lungT = hasLung ? document.getElementById('ent_lung_temp').value : '';
+  const lungH = hasLung ? document.getElementById('ent_lung_hum').value : '';
+
+  let dashViews = '';
+
+  for (let i = 1; i <= count; i++) {
+    const id = `zelt_${i}`;
+    const name = document.getElementById(`t${i}_name`).value || `Zelt ${i}`;
+    const genetics = document.getElementById(`t${i}_genetics`).value;
+    const medium = document.getElementById(`t${i}_medium`).value;
+    const exhaustType = document.getElementById(`t${i}_exhaust`).value;
+    const twoSens = document.getElementById(`t${i}_sensors`).value === '2';
+    const twoLights = document.getElementById(`t${i}_lights`).value === '2';
+    const watering = document.getElementById(`t${i}_watering`).value;
+    const hasIntake = document.getElementById(`t${i}_intake`).checked;
+    const hasHum = document.getElementById(`t${i}_hum`).checked;
+    const hasDehum = document.getElementById(`t${i}_dehum`).checked;
+    const hasAC = document.getElementById(`t${i}_ac`).checked;
+    const hasHeater = document.getElementById(`t${i}_heater`).checked;
+
+    const tTemp1 = document.getElementById(`ent_t${i}_temp1`).value;
+    const tHum1 = document.getElementById(`ent_t${i}_hum1`).value;
+    const tTemp2 = twoSens ? document.getElementById(`ent_t${i}_temp2`).value : '';
+    const tHum2 = twoSens ? document.getElementById(`ent_t${i}_hum2`).value : '';
+    const light1 = document.getElementById(`ent_t${i}_light1`).value;
+    const light2 = twoLights ? document.getElementById(`ent_t${i}_light2`).value : '';
+    const exhaust = document.getElementById(`ent_t${i}_exhaust`).value;
+    const intake = hasIntake ? document.getElementById(`ent_t${i}_intake`).value : '';
+    const humAct = hasHum ? document.getElementById(`ent_t${i}_hum_act`).value : '';
+    const dehumAct = hasDehum ? document.getElementById(`ent_t${i}_dehum_act`).value : '';
+    const acAct = hasAC ? document.getElementById(`ent_t${i}_ac`).value : '';
+    const heaterAct = hasHeater ? document.getElementById(`ent_t${i}_heater`).value : '';
+    const soilT = hasHeater ? document.getElementById(`ent_t${i}_soil`).value : '';
+    const pump = watering !== 'hand' ? document.getElementById(`ent_t${i}_pump`).value : '';
+    const scale = watering === 'scale' ? document.getElementById(`ent_t${i}_scale`).value : '';
+
+    const tempExpr = twoSens
+      ? `((states('${tTemp1}') | float(0) + states('${tTemp2}') | float(0)) / 2) | round(1)`
+      : `states('${tTemp1}') | float(none)`;
+    const humExpr = twoSens
+      ? `((states('${tHum1}') | float(0) + states('${tHum2}') | float(0)) / 2) | round(1)`
+      : `states('${tHum1}') | float(none)`;
+
+    let yaml = `# ==============================================================================
+# LUTZMAN SVANTZ DASHBOARD – ${name.toUpperCase()} (${id})
+# Abluft: ${exhaustType.toUpperCase()} | Medium: ${medium} | Bewässerung: ${watering}
+# ==============================================================================
+input_select:
+  ${id}_pflanzenphase:
+    name: "${name} – Pflanzenphase"
+    icon: mdi:sprout
+    options:
+      - "Keimung / Steckling"
+      - "Frühe Vegetation"
+      - "Späte Vegetation"
+      - "Frühe Blüte"
+      - "Späte Blüte"
+      - "Trocknung"
+    initial: "Frühe Vegetation"
+
+  ${id}_grow_typ:
+    name: "${name} – Genetik-Typ"
+    icon: mdi:dna
+    options:
+      - "Photoperiodisch"
+      - "Autoflower"
+    initial: "${genetics}"
+
+input_datetime:
+  ${id}_licht_an:
+    name: "${name} – Licht AN"
+    has_date: false
+    has_time: true
+    initial: "06:00:00"
+  ${id}_licht_aus:
+    name: "${name} – Licht AUS"
+    has_date: false
+    has_time: true
+    initial: "${genetics === 'Autoflower' ? '02:00:00' : '00:00:00'}"
+
+input_number:
+  ${id}_wunsch_tagtemperatur:
+    name: "${name} – Wunsch-Tagtemperatur (Wärmevorrang)"
+    min: 18.0
+    max: 30.0
+    step: 0.5
+    initial: 24.5
+    unit_of_measurement: "°C"
+    mode: slider
+  ${id}_wunsch_nachttemperatur:
+    name: "${name} – Wunsch-Nachttemperatur"
+    min: 15.0
+    max: 26.0
+    step: 0.5
+    initial: 20.5
+    unit_of_measurement: "°C"
+    mode: slider
+  ${id}_blatt_temp_offset:
+    name: "${name} – Blatttemperatur Offset (LED)"
+    min: -5.0
+    max: 1.0
+    step: 0.1
+    initial: -2.0
+    unit_of_measurement: "°C"
+    mode: box
+${exhaustType === 'pwm' ? `  ${id}_abluft_grundlast:
+    name: "${name} – Abluft Grundlast (%)"
+    min: 0
+    max: 30
+    step: 1
+    initial: 10
+    unit_of_measurement: "%"
+    mode: slider
+  ${id}_abluft_mindestleistung:
+    name: "${name} – Abluft Mindestleistung (%)"
+    min: 15
+    max: 60
+    step: 1
+    initial: 25
+    unit_of_measurement: "%"
+    mode: slider
+  ${id}_abluft_maximalleistung:
+    name: "${name} – Abluft Maximalleistung (%)"
+    min: 40
+    max: 100
+    step: 1
+    initial: 85
+    unit_of_measurement: "%"
+    mode: slider` : `  ${id}_abluft_takt_minuten:
+    name: "${name} – Abluft Grund-Takt (Min/15 Min)"
+    min: 0
+    max: 15
+    step: 1
+    initial: 3
+    unit_of_measurement: "min"
+    mode: slider`}
+${hasHeater ? `  ${id}_heizung_ziel_tag:
+    name: "${name} – Heizung EIN unter (Tag)"
+    min: 16.0
+    max: 25.0
+    step: 0.5
+    initial: 21.5
+    unit_of_measurement: "°C"
+    mode: box
+  ${id}_heizung_ziel_nacht:
+    name: "${name} – Heizung EIN unter (Nacht)"
+    min: 15.0
+    max: 23.0
+    step: 0.5
+    initial: 19.5
+    unit_of_measurement: "°C"
+    mode: box` : ''}
+${watering !== 'hand' ? `  ${id}_shot_menge:
+    name: "${name} – Shotmenge (ml)"
+    min: 10
+    max: 5000
+    step: 10
+    initial: 250
+    unit_of_measurement: "ml"
+    mode: box
+  ${id}_durchfluss_gesamt:
+    name: "${name} – Durchfluss (ml/min)"
+    min: 50
+    max: 5000
+    step: 10
+    initial: 400
+    unit_of_measurement: "ml/min"
+    mode: box
+  ${id}_pumpe_max_laufzeit:
+    name: "${name} – Pumpen-Watchdog Max (s)"
+    min: 5
+    max: 1800
+    step: 5
+    initial: 300
+    unit_of_measurement: "s"
+    mode: box` : ''}
+${watering === 'scale' ? `  ${id}_topf_trockengewicht:
+    name: "${name} – Topf Trockengewicht (kg)"
+    min: 0.1
+    max: 30.0
+    step: 0.05
+    initial: 1.5
+    unit_of_measurement: "kg"
+    mode: box
+  ${id}_topf_volumen_liter:
+    name: "${name} – Substratvolumen (Liter)"
+    min: 1.0
+    max: 50.0
+    step: 0.5
+    initial: 8.5
+    unit_of_measurement: "L"
+    mode: box
+  ${id}_vwc_trigger:
+    name: "${name} – Auto-Shot Trigger unter VWC (%)"
+    min: 15
+    max: 60
+    step: 0.5
+    initial: 35.0
+    unit_of_measurement: "%"
+    mode: box` : ''}
+
+${watering !== 'hand' ? `input_boolean:
+  ${id}_bewaesserung_freigabe:
+    name: "${name} – Bewässerung freigegeben"
+    icon: mdi:water-check
+    initial: false` : ''}
+
+template:
+  - binary_sensor:
+      - name: "${name} Lichtphase Aktiv"
+        unique_id: ${id}_lichtphase_aktiv
+        state: >
+          {% set jetzt = now().strftime('%H:%M:%S') %}
+          {% set an = states('input_datetime.${id}_licht_an') %}
+          {% set aus = states('input_datetime.${id}_licht_aus') %}
+          {% if an < aus %}{{ an <= jetzt < aus }}{% else %}{{ jetzt >= an or jetzt < aus }}{% endif %}
+
+  - sensor:
+      - name: "${name} Temperatur"
+        unique_id: ${id}_temperatur
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state: "{{ ${tempExpr} }}"
+
+      - name: "${name} Luftfeuchtigkeit"
+        unique_id: ${id}_luftfeuchtigkeit
+        unit_of_measurement: "%"
+        device_class: humidity
+        state: "{{ ${humExpr} }}"
+
+      - name: "${name} Leaf-VPD"
+        unique_id: ${id}_leaf_vpd
+        unit_of_measurement: "kPa"
+        icon: mdi:leaf
+        state: >
+          {% set t_air = states('sensor.${id}_temperatur') | float(none) %}
+          {% set rh = states('sensor.${id}_luftfeuchtigkeit') | float(none) %}
+          {% set offset = states('input_number.${id}_blatt_temp_offset') | float(-2.0) %}
+          {% if t_air is not none and rh is not none %}
+            {% set t_leaf = t_air + offset %}
+            {% set svp_leaf = 0.61078 * (2.718281828 ** ((17.27 * t_leaf) / (t_leaf + 237.3))) %}
+            {% set svp_air = 0.61078 * (2.718281828 ** ((17.27 * t_air) / (t_air + 237.3))) %}
+            {% set avp = svp_air * (rh / 100.0) %}
+            {{ ([0.0, (svp_leaf - avp)] | max) | round(2) }}
+          {% else %}{{ none }}{% endif %}
+
+      - name: "${name} Klimaprofil"
+        unique_id: ${id}_klimaprofil
+        state: "{{ states('input_select.${id}_pflanzenphase') }}"
+        attributes:
+          tagtemperatur: "{{ states('input_number.${id}_wunsch_tagtemperatur') | float(24.5) }}"
+          nachttemperatur: "{{ states('input_number.${id}_wunsch_nachttemperatur') | float(20.5) }}"
+          ziel_luftfeuchtigkeit: "{{ {'Keimung / Steckling': 72.0, 'Frühe Vegetation': 62.0, 'Späte Vegetation': 58.0, 'Frühe Blüte': 53.0, 'Späte Blüte': 48.0, 'Trocknung': 55.0}.get(states('input_select.${id}_pflanzenphase'), 58.0) }}"
+          ziel_leaf_vpd: "{{ {'Keimung / Steckling': 0.50, 'Frühe Vegetation': 0.85, 'Späte Vegetation': 1.00, 'Frühe Blüte': 1.15, 'Späte Blüte': 1.30}.get(states('input_select.${id}_pflanzenphase'), none) }}"
+
+      - name: "${name} Klima Entscheidung"
+        unique_id: ${id}_klima_entscheidung
+        icon: mdi:brain
+        state: >
+          {% set z_t = states('sensor.${id}_temperatur') | float(none) %}
+          {% set z_rh = states('sensor.${id}_luftfeuchtigkeit') | float(none) %}
+          {% set vpd = states('sensor.${id}_leaf_vpd') | float(none) %}
+          {% set licht = is_state('binary_sensor.${id}_lichtphase_aktiv', 'on') %}
+          {% set soll_t = (state_attr('sensor.${id}_klimaprofil', 'tagtemperatur') if licht else state_attr('sensor.${id}_klimaprofil', 'nachttemperatur')) | float(24.5) %}
+          {% set s_rh = state_attr('sensor.${id}_klimaprofil', 'ziel_luftfeuchtigkeit') | float(58.0) %}
+          {% set z_vpd = state_attr('sensor.${id}_klimaprofil', 'ziel_leaf_vpd') | float(1.0) %}
+          {% if z_t is none or z_rh is none %}Sensorfehler
+          {% elif z_t >= (soll_t + 3.0) %}Priorität A: Thermische Sicherheit ({{ z_t }} °C)
+          {% elif licht and z_t < (soll_t - 0.3) and z_rh < (s_rh + 14.0) %}Wärmevorrang aktiv ({{ z_t }} °C -> Ziel {{ soll_t }} °C)
+          {% elif licht and vpd is not none and vpd >= (z_vpd + 0.08) %}Priorität B: Befeuchtung ({{ vpd }} kPa)
+          {% elif (licht and vpd is not none and vpd <= (z_vpd - 0.08)) or (not licht and z_rh >= (s_rh + 3.0)) %}Priorität C: Entfeuchtung
+          {% elif z_t >= (soll_t + 0.8) %}Wärmeabfuhr ({{ z_t }} °C)
+          {% else %}Klimaziel erreicht ({{ vpd }} kPa / {{ z_rh }} %){% endif %}
+${watering === 'scale' ? `
+      - name: "${name} Substrat VWC"
+        unique_id: ${id}_substrat_vwc
+        unit_of_measurement: "%"
+        state: >
+          {% set w = states('${scale}') | float(none) %}
+          {% set tr = states('input_number.${id}_topf_trockengewicht') | float(1.5) %}
+          {% set vol = states('input_number.${id}_topf_volumen_liter') | float(8.5) %}
+          {% if w is none %}{{ none }}{% else %}{{ (([0, w - tr] | max) / vol * 100) | round(1) }}{% endif %}` : ''}
+
+${watering !== 'hand' ? `script:
+  ${id}_bewaesserung_shot:
+    alias: "${name} – Bewässerungs-Shot"
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.${id}_bewaesserung_freigabe
+        state: "on"
+      - variables:
+          sec: "{{ [((states('input_number.${id}_shot_menge') | float(250) / states('input_number.${id}_durchfluss_gesamt') | float(400) * 60) | round(0) | int), states('input_number.${id}_pumpe_max_laufzeit') | int(300)] | min }}"
+      - service: switch.turn_on
+        target: { entity_id: ${pump} }
+      - delay:
+          seconds: "{{ sec }}"
+      - service: switch.turn_off
+        target: { entity_id: ${pump} }` : ''}
+
+automation:
+  - id: ${id}_klimasteuerung
+    alias: "Lutzman Svantz – ${name} Klimasteuerung"
+    mode: single
+    trigger:
+      - platform: homeassistant
+        event: start
+      - platform: time_pattern
+        minutes: "/1"
+      - platform: state
+        entity_id:
+          - input_select.${id}_pflanzenphase
+          - binary_sensor.${id}_lichtphase_aktiv
+          - sensor.${id}_temperatur
+          - sensor.${id}_luftfeuchtigkeit
+          - input_number.${id}_wunsch_tagtemperatur
+          - input_number.${id}_wunsch_nachttemperatur
+    action:
+      - variables:
+          entscheidung: "{{ states('sensor.${id}_klima_entscheidung') }}"
+          licht_an: "{{ is_state('binary_sensor.${id}_lichtphase_aktiv', 'on') }}"
+          z_t: "{{ states('sensor.${id}_temperatur') | float(24.0) }}"
+          soll_t: "{{ (state_attr('sensor.${id}_klimaprofil', 'tagtemperatur') if licht_an else state_attr('sensor.${id}_klimaprofil', 'nachttemperatur')) | float(24.5) }}"
+          lung_ok: >
+            ${hasLung
+              ? `{% set lt = states('${lungT}') | float(none) %}{% set lrh = states('${lungH}') | float(none) %}{% set zrh = states('sensor.${id}_luftfeuchtigkeit') | float(50) %}{{ lt is not none and lrh is not none and lrh <= (zrh - 2.0) }}`
+              : `{{ true }}`}
+      - service: "switch.{{ 'turn_on' if licht_an else 'turn_off' }}"
+        target:
+          entity_id:
+            - ${light1}
+${twoLights ? `            - ${light2}` : ''}
+${hasHum ? `      - service: "switch.{{ 'turn_on' if 'Befeuchtung' in entscheidung else 'turn_off' }}"
+        target: { entity_id: ${humAct} }` : ''}
+${hasDehum ? `      - service: "switch.{{ 'turn_on' if 'Entfeuchtung' in entscheidung else 'turn_off' }}"
+        target: { entity_id: ${dehumAct} }` : ''}
+${hasAC ? `      - service: "switch.{{ 'turn_on' if 'Thermische Sicherheit' in entscheidung or z_t > (soll_t + 1.5) else 'turn_off' }}"
+        target: { entity_id: ${acAct} }` : ''}
+${hasHeater ? `      - variables:
+          soil_val: "{{ states('${soilT}') | float(20.0) }}"
+          heat_soll: "{{ states('input_number.${id}_heizung_ziel_tag') | float(21.5) if licht_an else states('input_number.${id}_heizung_ziel_nacht') | float(19.5) }}"
+      - service: "switch.{{ 'turn_on' if soil_val < 25.0 and (z_t < heat_soll or soil_val < heat_soll) else 'turn_off' }}"
+        target: { entity_id: ${heaterAct} }` : ''}
+${hasIntake ? `      - service: "switch.{{ 'turn_on' if ('Wärmeabfuhr' in entscheidung or 'Thermische Sicherheit' in entscheidung or ('Entfeuchtung' in entscheidung and lung_ok)) else 'turn_off' }}"
+        target: { entity_id: ${intake} }` : ''}
+${exhaustType === 'pwm' ? `      - variables:
+          g: "{{ states('input_number.${id}_abluft_grundlast') | int(10) }}"
+          min_p: "{{ states('input_number.${id}_abluft_mindestleistung') | int(25) }}"
+          max_p: "{{ states('input_number.${id}_abluft_maximalleistung') | int(85) }}"
+          ziel_pct: >
+            {% if 'Thermische Sicherheit' in entscheidung %}{{ max_p }}
+            {% elif 'Wärmevorrang' in entscheidung or 'Befeuchtung' in entscheidung %}{{ g }}
+            {% elif 'Wärmeabfuhr' in entscheidung or ('Entfeuchtung' in entscheidung and lung_ok) %}
+              {{ [[min_p, (min_p + ((z_t - soll_t) * 15) | int)] | max, max_p] | min }}
+            {% else %}{{ g }}{% endif %}
+      - service: fan.set_percentage
+        target: { entity_id: ${exhaust} }
+        data: { percentage: "{{ ziel_pct }}" }` : `      - variables:
+          takt_min: "{{ states('input_number.${id}_abluft_takt_minuten') | int(3) }}"
+          in_takt: "{{ (now().minute % 15) < takt_min }}"
+          abluft_an: >
+            {% if 'Thermische Sicherheit' in entscheidung or 'Wärmeabfuhr' in entscheidung %}{{ true }}
+            {% elif 'Entfeuchtung' in entscheidung and lung_ok %}{{ true }}
+            {% elif 'Wärmevorrang' in entscheidung or 'Befeuchtung' in entscheidung %}{{ false }}
+            {% else %}{{ in_takt }}{% endif %}
+      - service: "switch.{{ 'turn_on' if abluft_an else 'turn_off' }}"
+        target: { entity_id: ${exhaust} }`}
+${watering !== 'hand' ? `
+  - id: ${id}_pumpe_watchdog
+    alias: "Lutzman Svantz – ${name} Pumpen-Watchdog"
+    trigger:
+      - platform: state
+        entity_id: ${pump}
+        to: "on"
+    action:
+      - delay:
+          seconds: "{{ states('input_number.${id}_pumpe_max_laufzeit') | int(300) }}"
+      - service: switch.turn_off
+        target: { entity_id: ${pump} }` : ''}
+`;
+    generatedFiles[`${id}_steuerung.yaml`] = yaml;
+
+    dashViews += `  - title: "⛺ ${name}"
+    path: ${id}
+    icon: mdi:sprout
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.${id}_temperatur
+            name: "🌡️ ${name} Temp"
+            min: 14
+            max: 34
+            needle: true
+          - type: gauge
+            entity: sensor.${id}_luftfeuchtigkeit
+            name: "💧 ${name} RLF"
+            min: 25
+            max: 85
+            needle: true
+      - type: entities
+        title: "🧠 Klima-Status & VPD (${name})"
+        entities:
+          - entity: sensor.${id}_klima_entscheidung
+            name: Aktive Regelung
+          - entity: sensor.${id}_leaf_vpd
+            name: Aktueller Blatt-VPD
+          - entity: sensor.${id}_klimaprofil
+            name: Aktive Pflanzphase
+${hasLung ? `          - type: divider
+          - entity: ${lungT}
+            name: Raum-Temperatur (Lungroom)
+          - entity: ${lungH}
+            name: Raum-Luftfeuchte (Lungroom)` : ''}
+      - type: entities
+        title: "🎯 Grundeinstellungen (Wärmevorrang & Licht)"
+        entities:
+          - entity: input_select.${id}_pflanzenphase
+            name: Pflanzenphase
+          - entity: input_number.${id}_wunsch_tagtemperatur
+            name: Wunsch-Tagtemperatur (Wärmevorrang)
+          - entity: input_number.${id}_wunsch_nachttemperatur
+            name: Wunsch-Nachttemperatur
+          - entity: input_datetime.${id}_licht_an
+            name: Licht AN
+          - entity: input_datetime.${id}_licht_aus
+            name: Licht AUS
+${exhaustType === 'pwm' ? `          - type: divider
+          - entity: input_number.${id}_abluft_grundlast
+            name: Abluft Grundlast (%)
+          - entity: input_number.${id}_abluft_mindestleistung
+            name: Abluft Mindestleistung (%)
+          - entity: input_number.${id}_abluft_maximalleistung
+            name: Abluft Maximalleistung (%)` : `          - entity: input_number.${id}_abluft_takt_minuten
+            name: Abluft Takt-Minuten (je 15 Min)`}
+      - type: entities
+        title: "🔌 Aktoren (${name})"
+        entities:
+          - entity: ${light1}
+            name: Hauptlampe 1
+${twoLights ? `          - entity: ${light2}
+            name: Hauptlampe 2` : ''}
+          - entity: ${exhaust}
+            name: Abluft
+${hasIntake ? `          - entity: ${intake}
+            name: Zuluft` : ''}
+${hasHum ? `          - entity: ${humAct}
+            name: Luftbefeuchter` : ''}
+${hasDehum ? `          - entity: ${dehumAct}
+            name: Luftentfeuchter` : ''}
+${hasAC ? `          - entity: ${acAct}
+            name: Klimaanlage` : ''}
+${hasHeater ? `          - entity: ${heaterAct}
+            name: Heizkabel / Heizmatte` : ''}
+${watering !== 'hand' ? `      - type: entities
+        title: "💧 Bewässerung (${watering === 'scale' ? 'HX711 Crop Steering' : 'Timer / DWC'})"
+        entities:
+          - entity: input_boolean.${id}_bewaesserung_freigabe
+            name: Automatik-Freigabe
+          - entity: input_number.${id}_shot_menge
+            name: Shotmenge (ml)
+          - entity: input_number.${id}_durchfluss_gesamt
+            name: Durchfluss (ml/min)
+          - entity: input_number.${id}_pumpe_max_laufzeit
+            name: Sicherheits-Watchdog (s)
+${watering === 'scale' ? `          - entity: sensor.${id}_substrat_vwc
+            name: Substratfeuchte (VWC)
+          - entity: input_number.${id}_vwc_trigger
+            name: VWC Trigger-Schwelle (%)` : ''}
+      - type: button
+        name: "Manuellen Shot starten (${name})"
+        icon: mdi:water-pump
+        tap_action:
+          action: call-service
+          service: script.${id}_bewaesserung_shot` : ''}
+`;
+  }
+
+  if (hasMutti) {
+    const mTemp = document.getElementById('ent_mutti_temp').value;
+    const mLight = document.getElementById('ent_mutti_light').value;
+    const mMat = document.getElementById('ent_mutti_mat').value;
+    generatedFiles['mutti_steuerung.yaml'] = `# ==============================================================================
+# LUTZMAN SVANTZ DASHBOARD – MUTTIRAUM / STECKLINGSGEWÄCHSHAUS
+# ==============================================================================
+input_number:
+  mutti_heizmatte_soll:
+    name: "Muttiraum – Heizmatte EIN unter (°C)"
+    min: 18.0
+    max: 27.0
+    step: 0.5
+    initial: 23.0
+    unit_of_measurement: "°C"
+    mode: slider
+
+input_datetime:
+  mutti_licht_an:
+    name: "Muttiraum – Licht AN"
+    has_date: false
+    has_time: true
+    initial: "06:00:00"
+  mutti_licht_aus:
+    name: "Muttiraum – Licht AUS"
+    has_date: false
+    has_time: true
+    initial: "00:00:00"
+
+automation:
+  - id: mutti_raum_steuerung
+    alias: "Lutzman Svantz – Muttiraum Steuerung"
+    mode: single
+    trigger:
+      - platform: time_pattern
+        minutes: "/1"
+      - platform: state
+        entity_id: ${mTemp}
+    action:
+      - variables:
+          jetzt: "{{ now().strftime('%H:%M:%S') }}"
+          an: "{{ states('input_datetime.mutti_licht_an') }}"
+          aus: "{{ states('input_datetime.mutti_licht_aus') }}"
+          licht_soll: "{% if an < aus %}{{ an <= jetzt < aus }}{% else %}{{ jetzt >= an or jetzt < aus }}{% endif %}"
+          t: "{{ states('${mTemp}') | float(23.0) }}"
+          soll: "{{ states('input_number.mutti_heizmatte_soll') | float(23.0) }}"
+      - service: "switch.{{ 'turn_on' if licht_soll else 'turn_off' }}"
+        target: { entity_id: ${mLight} }
+      - service: "switch.{{ 'turn_on' if t < soll and t < 28.0 else 'turn_off' }}"
+        target: { entity_id: ${mMat} }
+`;
+    dashViews += `  - title: "🌿 Muttiraum"
+    path: muttiraum
+    icon: mdi:sprout-outline
+    cards:
+      - type: entities
+        title: "💡 Muttizelt & Heizmatte"
+        entities:
+          - entity: ${mTemp}
+            name: Temperatur Muttiraum
+          - entity: input_number.mutti_heizmatte_soll
+            name: Heizmatte Zieltemperatur
+          - entity: input_datetime.mutti_licht_an
+            name: Licht AN
+          - entity: input_datetime.mutti_licht_aus
+            name: Licht AUS
+          - entity: ${mLight}
+            name: LED-Lampe Status
+          - entity: ${mMat}
+            name: Heizmatte Status
+`;
+  }
+
+  generatedFiles['dashboard.yaml'] = `title: Lutzman Svantz Grow Control
+views:
+${dashViews}`;
+
+  const container = document.getElementById('outputs_container');
+  container.innerHTML = '';
+  for (const [filename, content] of Object.entries(generatedFiles)) {
+    const div = document.createElement('div');
+    div.className = 'output-block';
+    div.innerHTML = `
+      <div class="output-header">
+        <strong>📄 ${filename}</strong>
+        <div>
+          <button class="btn secondary" style="padding: 6px 12px; font-size: 0.85rem;" onclick="copyFile('${filename}')">📋 Kopieren</button>
+          <button class="btn" style="padding: 6px 12px; font-size: 0.85rem;" onclick="downloadFile('${filename}')">⬇️ Download</button>
+        </div>
+      </div>
+      <textarea id="out_${filename}" readonly>${content}</textarea>
+    `;
+    container.appendChild(div);
+  }
+  showStep(4);
+}
+
+function copyFile(name) {
+  const el = document.getElementById('out_' + name);
+  el.select();
+  document.execCommand('copy');
+  alert(name + ' wurde in die Zwischenablage kopiert!');
+}
+
+function downloadFile(name) {
+  const blob = new Blob([generatedFiles[name]], { type: 'text/yaml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+function downloadAll() {
+  Object.keys(generatedFiles).forEach((name, idx) => {
+    setTimeout(() => downloadFile(name), idx * 300);
+  });
+}
+</script>
+
+</body>
+</html>
